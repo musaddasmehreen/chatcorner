@@ -581,7 +581,7 @@ function applyTheme(name, animate) {
 ═══════════════════════════════════════════════════════════════ */
 let activeEmojiInput = null;
 
-function insertEmoji(emoji) {
+function insertEmoji(emoji, keepOpen = true) {
   const input = activeEmojiInput || document.getElementById('msg-input');
   if (!input || input.disabled) return;
   const start = input.selectionStart ?? input.value.length;
@@ -590,7 +590,9 @@ function insertEmoji(emoji) {
   const pos = start + emoji.length;
   input.setSelectionRange(pos, pos);
   input.focus();
-  closeEmojiPicker();
+  if (!keepOpen) {
+    closeEmojiPicker();
+  }
 }
 
 function toggleEmojiPicker(event, targetInput = null) {
@@ -679,7 +681,7 @@ function renderEmojiPicker() {
         btn.className = 'emoji-btn' + (config.live ? ` ${config.live}` : '');
         btn.textContent = config.emoji;
         btn.title = config.title || config.emoji;
-        btn.onclick = () => insertEmoji(config.emoji);
+        btn.onclick = () => insertEmoji(config.emoji, false);
         picker.appendChild(btn);
       });
     });
@@ -691,191 +693,187 @@ function renderEmojiPicker() {
     window.ChatEmoticons.preloadAllEmoticons();
   }
 
-  // Category Configuration
-  const CATEGORIES = [
-    { id: 'all', label: 'All', icon: '🌟' },
-    { id: 'faces', label: 'Faces', icon: '😀' },
-    { id: 'people', label: 'People', icon: '👥' },
-    { id: 'nature', label: 'Animals', icon: '🦊' },
-    { id: 'food', label: 'Food', icon: '🍔' },
-    { id: 'activity', label: 'Activity', icon: '🚀' },
-    { id: 'symbols', label: 'Symbols', icon: '💖' }
+  const categories = window.ChatEmoticons?.CATEGORIES || [
+    { id: 'all',          label: '✨ All Emojis',         icon: '✨' },
+    { id: 'sms-smile',    label: '😊 sms smile',          icon: '😊' },
+    { id: 'super-icon',   label: '⭐ New Super icon',     icon: '⭐' },
+    { id: 'pak-flag',     label: '🇵🇰 PakFlag',            icon: '🇵🇰' },
+    { id: 'fun',          label: '🎉 Fun',                icon: '🎉' },
+    { id: 'fairytale',    label: '🧚 Fairytale',          icon: '🧚' },
+    { id: 'guys',         label: '👦 guys',               icon: '👦' },
+    { id: 'new2',         label: '🔥 New2',               icon: '🔥' },
+    { id: 'smile-corner', label: '💫 smile Corner',       icon: '💫' }
   ];
 
-  const CATEGORY_META = {
-    faces:    { title: 'Faces & Expressions', icon: '😀' },
-    people:   { title: 'People & Gestures', icon: '👥' },
-    nature:   { title: 'Animals & Nature', icon: '🦊' },
-    food:     { title: 'Food & Drinks', icon: '🍔' },
-    activity: { title: 'Activities & Sports', icon: '🚀' },
-    symbols:  { title: 'Symbols & Hearts', icon: '💖' }
-  };
+  let currentCategory = 'all';
+  let searchQuery = '';
 
-  // 1. Header with Search and Count
+  // 1. Header with Dropdown Select, Search Bar, Count Badge, and Close Button
   const header = document.createElement('div');
   header.className = 'emoji-picker-header';
   header.innerHTML = `
-    <div class="emoji-picker-search-wrap">
-      <span class="emoji-search-icon">🔍</span>
-      <input type="text" class="emoji-picker-search" placeholder="Search 199 animated emojis..." aria-label="Search emojis" autocomplete="off" />
+    <div class="emoji-picker-top-row">
+      <div class="emoji-dropdown-wrap">
+        <select class="emoji-category-select" id="emoji-category-select" aria-label="Select Emoji Category">
+          ${categories.map(c => `<option value="${c.id}">${c.label}</option>`).join('')}
+        </select>
+        <span class="emoji-dropdown-chevron">▼</span>
+      </div>
+      <div class="emoji-picker-search-wrap">
+        <span class="emoji-search-icon">🔍</span>
+        <input type="text" class="emoji-picker-search" placeholder="Search emojis..." aria-label="Search emojis" autocomplete="off" />
+        <button type="button" class="emoji-search-clear hidden" title="Clear search">✕</button>
+      </div>
+      <span class="emoji-picker-count" id="emoji-picker-count">${emoticons.length} Emojis</span>
+      <button type="button" class="emoji-picker-close-btn" id="emoji-picker-close-btn" title="Close" aria-label="Close emoji picker">✕</button>
     </div>
-    <span class="emoji-picker-count">199 Emojis</span>
   `;
 
-  // 2. Navigation Pills Bar
-  const topNav = document.createElement('div');
-  topNav.className = 'emoji-picker-nav';
-
-  CATEGORIES.forEach(cat => {
-    const pill = document.createElement('button');
-    pill.type = 'button';
-    pill.className = 'emoji-nav-pill' + (cat.id === 'all' ? ' active' : '');
-    pill.dataset.catId = cat.id;
-    pill.innerHTML = `<span>${cat.icon}</span> <span>${cat.label}</span>`;
-    topNav.appendChild(pill);
-  });
-
-  // 3. Scrollable Gallery Body with Sections
+  // 2. Scrollable Body with Grid
   const body = document.createElement('div');
   body.className = 'emoji-picker-body';
 
-  const sectionMap = {};
-  const allBtns = [];
+  const grid = document.createElement('div');
+  grid.className = 'emoji-category-grid';
+  grid.id = 'emoji-picker-grid';
 
-  // Group items by category order
-  const catOrder = ['faces', 'people', 'nature', 'food', 'activity', 'symbols'];
-  catOrder.forEach(catId => {
-    const items = emoticons.filter(e => e.category === catId);
-    if (!items.length) return;
-
-    const meta = CATEGORY_META[catId] || { title: catId, icon: '✨' };
-    const sec = document.createElement('div');
-    sec.className = 'emoji-category-section';
-    sec.id = 'emoji-sec-' + catId;
-    sec.dataset.catId = catId;
-
-    const secHeader = document.createElement('div');
-    secHeader.className = 'emoji-category-header';
-    secHeader.innerHTML = `<span>${meta.icon} ${meta.title}</span> <span class="emoji-category-count">(${items.length})</span>`;
-    sec.appendChild(secHeader);
-
-    const grid = document.createElement('div');
-    grid.className = 'emoji-category-grid';
-
-    items.forEach(item => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'emoticon-btn';
-      btn.dataset.name = item.name.toLowerCase();
-      btn.dataset.title = item.title.toLowerCase();
-      btn.dataset.shortcode = item.shortcode;
-      btn.dataset.file = item.file;
-      btn.dataset.category = item.category;
-      btn.title = `${item.title} (${item.shortcode})`;
-      btn.setAttribute('aria-label', item.title);
-      btn.innerHTML = `<img src="img/emoticons/${item.file}" alt="${item.name}" />`;
-
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        insertEmoji(item.shortcode + ' ');
-      });
-
-      btn.addEventListener('mouseenter', () => {
-        updateFooterPreview(item);
-      });
-
-      allBtns.push(btn);
-      grid.appendChild(btn);
-    });
-
-    sec.appendChild(grid);
-    body.appendChild(sec);
-    sectionMap[catId] = sec;
-  });
-
-  // Empty state container
   const emptyState = document.createElement('div');
   emptyState.className = 'emoji-picker-empty hidden';
   emptyState.style.display = 'none';
-  emptyState.innerHTML = '🔍 No matching animated emojis found';
-  body.appendChild(emptyState);
+  emptyState.innerHTML = '<span>🔍</span><p>No matching animated emojis found</p>';
 
-  // 4. Live Preview Footer
+  // 3. Live Preview Footer
   const footer = document.createElement('div');
   footer.className = 'emoji-picker-footer';
-  footer.innerHTML = `<span class="emoji-footer-hint">💡 Click any emoticon to insert into message</span>`;
+  footer.innerHTML = `<span class="emoji-footer-hint">💡 Click any icon to paste code into chat box</span>`;
 
-  function updateFooterPreview(item) {
+  function updateFooterPreview(item, isPasted = false) {
     if (!item) {
-      footer.innerHTML = `<span class="emoji-footer-hint">💡 Click any emoticon to insert into message</span>`;
+      footer.innerHTML = `<span class="emoji-footer-hint">💡 Click any icon to paste code into chat box</span>`;
       return;
     }
     footer.innerHTML = `
-      <div class="emoji-footer-preview">
+      <div class="emoji-footer-preview ${isPasted ? 'pasted' : ''}">
         <img src="img/emoticons/${item.file}" alt="${item.name}" />
         <span class="emoji-footer-shortcode">${item.shortcode}</span>
         <span class="emoji-footer-title">${item.title}</span>
+        ${isPasted ? '<span class="emoji-footer-badge">✓ Pasted!</span>' : ''}
       </div>
     `;
   }
+
+  // Pre-generate button elements for all emoticons
+  const buttons = emoticons.map(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'emoticon-btn';
+    btn.dataset.name = item.name.toLowerCase();
+    btn.dataset.title = (item.title || item.name).toLowerCase();
+    btn.dataset.shortcode = item.shortcode.toLowerCase();
+    btn.dataset.file = item.file;
+    btn.dataset.category = item.category || '';
+    btn.title = `${item.title} (${item.shortcode})`;
+    btn.setAttribute('aria-label', item.title);
+    btn.innerHTML = `<img src="img/emoticons/${item.file}" alt="${item.name}" loading="lazy" />`;
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      insertEmoji(item.shortcode + ' ', true);
+      updateFooterPreview(item, true);
+      btn.classList.add('emoticon-clicked');
+      setTimeout(() => btn.classList.remove('emoticon-clicked'), 280);
+    });
+
+    btn.addEventListener('mouseenter', () => {
+      updateFooterPreview(item, false);
+    });
+
+    return { item, btn };
+  });
+
+  // Filter & Render Function
+  function filterAndDisplay() {
+    const q = searchQuery.trim().toLowerCase();
+    const cat = currentCategory;
+    const matcher = window.ChatEmoticons?.matchesCategory || (() => true);
+
+    let count = 0;
+    grid.innerHTML = '';
+
+    buttons.forEach(({ item, btn }) => {
+      // Category match
+      const catMatch = (cat === 'all') || matcher(item, cat);
+      if (!catMatch) return;
+
+      // Search match
+      if (q) {
+        const name = btn.dataset.name;
+        const title = btn.dataset.title;
+        const shortcode = btn.dataset.shortcode;
+        const matchesSearch = name.includes(q) || title.includes(q) || shortcode.includes(q);
+        if (!matchesSearch) return;
+      }
+
+      grid.appendChild(btn);
+      count++;
+    });
+
+    emptyState.style.display = count === 0 ? 'flex' : 'none';
+    const countBadge = header.querySelector('#emoji-picker-count');
+    if (countBadge) {
+      countBadge.textContent = `${count} Emojis`;
+    }
+  }
+
+  // Category select change handler
+  const categorySelect = header.querySelector('#emoji-category-select');
+  categorySelect?.addEventListener('change', (e) => {
+    currentCategory = e.target.value;
+    filterAndDisplay();
+    body.scrollTop = 0;
+  });
+
+  // Search input handler
+  const searchInput = header.querySelector('.emoji-picker-search');
+  const searchClear = header.querySelector('.emoji-search-clear');
+
+  searchInput?.addEventListener('input', (e) => {
+    searchQuery = e.target.value;
+    if (searchClear) {
+      searchClear.classList.toggle('hidden', !searchQuery);
+    }
+    filterAndDisplay();
+  });
+
+  searchClear?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (searchInput) {
+      searchInput.value = '';
+      searchQuery = '';
+      searchClear.classList.add('hidden');
+      searchInput.focus();
+      filterAndDisplay();
+    }
+  });
+
+  // Close button
+  const closeBtn = header.querySelector('#emoji-picker-close-btn');
+  closeBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeEmojiPicker();
+  });
 
   body.addEventListener('mouseleave', () => {
     updateFooterPreview(null);
   });
 
-  // Tab navigation click handling
-  topNav.querySelectorAll('.emoji-nav-pill').forEach(pill => {
-    pill.addEventListener('click', (e) => {
-      e.stopPropagation();
-      topNav.querySelectorAll('.emoji-nav-pill').forEach(p => p.classList.remove('active'));
-      pill.classList.add('active');
+  // Initial display
+  filterAndDisplay();
 
-      const catId = pill.dataset.catId;
-      if (catId === 'all') {
-        body.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        const targetSec = sectionMap[catId];
-        if (targetSec) {
-          const topPos = targetSec.offsetTop - body.offsetTop;
-          body.scrollTo({ top: Math.max(0, topPos - 4), behavior: 'smooth' });
-        }
-      }
-    });
-  });
+  body.appendChild(grid);
+  body.appendChild(emptyState);
 
-  // Instantaneous Search (0ms filter)
-  const searchInput = header.querySelector('.emoji-picker-search');
-  searchInput?.addEventListener('input', (e) => {
-    const q = e.target.value.trim().toLowerCase();
-    let totalVisible = 0;
-
-    if (!q) {
-      emptyState.style.display = 'none';
-      allBtns.forEach(b => { b.style.display = ''; });
-      Object.values(sectionMap).forEach(sec => { sec.style.display = ''; });
-      return;
-    }
-
-    Object.entries(sectionMap).forEach(([catId, sec]) => {
-      let secVisible = 0;
-      sec.querySelectorAll('.emoticon-btn').forEach(btn => {
-        const name = btn.dataset.name || '';
-        const title = btn.dataset.title || '';
-        const shortcode = btn.dataset.shortcode || '';
-        const matches = name.includes(q) || title.includes(q) || shortcode.includes(q);
-        btn.style.display = matches ? '' : 'none';
-        if (matches) secVisible++;
-      });
-      sec.style.display = secVisible > 0 ? '' : 'none';
-      totalVisible += secVisible;
-    });
-
-    emptyState.style.display = totalVisible === 0 ? 'block' : 'none';
-  });
-
-  // Assemble into picker
   picker.appendChild(header);
-  picker.appendChild(topNav);
   picker.appendChild(body);
   picker.appendChild(footer);
 }
@@ -1926,6 +1924,20 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
     if (!event.target.closest('.fmt-dropdown-wrap')) {
       window.closeAllFormatPopovers?.();
+    }
+  });
+
+  // Close emoji picker and popovers on Escape key
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      const picker = document.getElementById('emoji-picker');
+      if (picker && !picker.classList.contains('hidden')) {
+        closeEmojiPicker();
+      }
+      const imagePopover = document.getElementById('room-image-url-popover');
+      if (imagePopover && !imagePopover.classList.contains('hidden')) {
+        closeRoomImageUrlInput();
+      }
     }
   });
 

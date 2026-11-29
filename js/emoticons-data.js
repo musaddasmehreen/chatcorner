@@ -7,6 +7,19 @@
 
   const EMOTICONS_LIST = [
   {
+    "name": "pakistan_flag",
+    "file": "pakistan_flag.gif",
+    "title": "Pakistan Flag",
+    "category": "symbols",
+    "shortcode": ":pakistan_flag:",
+    "aliases": [
+      "\ud83c\uddf5\ud83c\uddf0",
+      ":pakflag:",
+      ":pakistan:",
+      ":pk:"
+    ]
+  },
+  {
     "name": "airplane",
     "file": "airplane.gif",
     "title": "Airplane",
@@ -2101,8 +2114,94 @@
     }
   }
 
+  // Chatovod / ChatroomCorner Category Definitions
+  const DROPDOWN_CATEGORIES = [
+    { id: 'all',          label: '✨ All Emojis',         icon: '✨', title: 'All Animated Emojis' },
+    { id: 'sms-smile',    label: '😊 sms smile',          icon: '😊', title: 'SMS Smiles & Classic Faces' },
+    { id: 'super-icon',   label: '⭐ New Super icon',     icon: '⭐', title: 'Super Reaction Icons' },
+    { id: 'pak-flag',     label: '🇵🇰 PakFlag',            icon: '🇵🇰', title: 'PakFlag & Celebration Badges' },
+    { id: 'fun',          label: '🎉 Fun',                icon: '🎉', title: 'Fun, Party & Dancing' },
+    { id: 'fairytale',    label: '🧚 Fairytale',          icon: '🧚', title: 'Fairytale & Magical Icons' },
+    { id: 'guys',         label: '👦 guys',               icon: '👦', title: 'Guys, Avatars & Sports' },
+    { id: 'new2',         label: '🔥 New2',               icon: '🔥', title: 'New2 Trending Expressions' },
+    { id: 'smile-corner', label: '💫 smile Corner',       icon: '💫', title: 'Smile Corner 3D Emotions & Hearts' },
+    { id: 'faces',        label: '😀 Faces',              icon: '😀', title: 'Faces & Reactions' },
+    { id: 'people',       label: '👥 People',             icon: '👥', title: 'People & Gestures' },
+    { id: 'nature',       label: '🦊 Animals & Nature',   icon: '🦊', title: 'Animals & Nature' },
+    { id: 'food',         label: '🍔 Food & Drinks',      icon: '🍔', title: 'Food & Drinks' },
+    { id: 'activity',     label: '🚀 Activities',         icon: '🚀', title: 'Activities & Transport' },
+    { id: 'symbols',      label: '💖 Symbols',            icon: '💖', title: 'Symbols & Hearts' }
+  ];
+
+  function matchesCategory(e, catId) {
+    if (!catId || catId === 'all') return true;
+    if (['faces', 'people', 'nature', 'food', 'activity', 'symbols'].includes(catId)) {
+      return e.category === catId;
+    }
+    const n = (e.name || '').toLowerCase();
+    if (catId === 'sms-smile') {
+      return n.includes('face') || n.includes('smiling') || n.includes('grinning') || n.includes('kiss') || 
+             n.includes('tears') || n.includes('crying') || n.includes('winking') || n.includes('tongue') ||
+             n.includes('thumbs') || n.includes('clapping') || n.includes('waving') || n.includes('hand') ||
+             n.includes('heart') || n.includes('hushed') || n.includes('frowning') || n.includes('flushed') ||
+             n.includes('sleeping') || n.includes('smirking') || n.includes('relieved') || n.includes('pouting') ||
+             n.includes('shushing') || n.includes('thinking') || n.includes('zipper') || n.includes('unamused');
+    }
+    if (catId === 'super-icon') {
+      return n.includes('star') || n.includes('exploding') || n.includes('fire') || n.includes('collision') ||
+             n.includes('bomb') || n.includes('hundred') || n.includes('crown') || n.includes('trophy') ||
+             n.includes('direct_hit') || n.includes('rocket') || n.includes('tornado') || n.includes('warning') ||
+             n.includes('check_mark') || n.includes('sparkles') || n.includes('screaming') || n.includes('symbols_on_mouth') ||
+             n.includes('steam_from_nose') || n.includes('police_car_light') || n.includes('volcano') || n.includes('light_bulb') ||
+             n.includes('pistol') || n.includes('prohibited');
+    }
+    if (catId === 'pak-flag') {
+      return n.includes('flag') || n.includes('pak') || n.includes('fireworks') || n.includes('party_popper') || n.includes('confetti') ||
+             n.includes('trophy') || n.includes('crown') || n.includes('star') || n.includes('sparkles') ||
+             n.includes('globe') || n.includes('sun') || n.includes('sunrise') || n.includes('peace') ||
+             n.includes('crescent') || n.includes('collision') || n.includes('victory') || n.includes('raising_hands');
+    }
+    if (catId === 'fun') {
+      return n.includes('party') || n.includes('rolling_on_the_floor') || n.includes('zany') || n.includes('dancing') ||
+             n.includes('clapper') || n.includes('drum') || n.includes('violin') || n.includes('sunglasses') ||
+             n.includes('beer') || n.includes('glasses') || n.includes('confetti') || n.includes('popcorn') ||
+             n.includes('ferris') || n.includes('roller_coaster') || n.includes('slot_machine') || n.includes('cowboy') ||
+             n.includes('horns') || n.includes('upside_down') || n.includes('winking_face_with_tongue') || n.includes('clapping') ||
+             n.includes('pile_of_poo') || n.includes('musical');
+    }
+    if (catId === 'fairytale') {
+      return n.includes('fairy') || n.includes('unicorn') || n.includes('alien') || n.includes('flying_saucer') ||
+             n.includes('ghost') || n.includes('zombie') || n.includes('butterfly') || n.includes('rainbow') ||
+             n.includes('magic') || n.includes('sparkle') || n.includes('teddy') || n.includes('snowman') ||
+             n.includes('jack_o_lantern') || n.includes('frog') || n.includes('owl') || n.includes('snake') ||
+             n.includes('whale') || n.includes('desert_island') || n.includes('christmas_tree');
+    }
+    if (catId === 'guys') {
+      return n.includes('man_') || n.includes('men_') || n.includes('person_') || n.includes('cowboy') ||
+             n.includes('nerd') || n.includes('biking') || n.includes('running') || n.includes('juggling') ||
+             n.includes('flexed') || n.includes('soccer') || n.includes('bowling') || n.includes('fishing') ||
+             n.includes('automobile') || n.includes('locomotive') || n.includes('sport_utility') || n.includes('airplane') ||
+             n.includes('helicopter') || n.includes('fire_engine') || n.includes('police') || n.includes('handshake');
+    }
+    if (catId === 'new2') {
+      return n.includes('woozy') || n.includes('hot_face') || n.includes('thermometer') || n.includes('yawning') ||
+             n.includes('pleading') || n.includes('drooling') || n.includes('vomiting') || n.includes('monocle') ||
+             n.includes('symbols_on_mouth') || n.includes('head_bandage') || n.includes('sneezing') || n.includes('rolling_eyes') ||
+             n.includes('money') || n.includes('dizzy') || n.includes('shushing') || n.includes('lying_face') ||
+             n.includes('robot') || n.includes('sloth') || n.includes('kangaroo');
+    }
+    if (catId === 'smile-corner') {
+      return n.includes('heart') || n.includes('kiss') || n.includes('ring') || n.includes('love') ||
+             n.includes('hugging') || n.includes('monkey') || n.includes('cat_with_tears') || n.includes('sparkling') ||
+             n.includes('revolving') || n.includes('growing') || n.includes('broken_heart') || n.includes('birthday_cake');
+    }
+    return false;
+  }
+
   window.ChatEmoticons = {
     LIST: EMOTICONS_LIST,
+    CATEGORIES: DROPDOWN_CATEGORIES,
+    matchesCategory,
     SHORTCODE_TO_FILE,
     EMOJI_TO_FILE,
     parseEmoticonsHtml,
