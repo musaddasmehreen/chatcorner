@@ -91,8 +91,29 @@ export default {
       }
     }
 
-    // ── Default: Fallback to Cloudflare Static Assets (chat.html, css, js, etc.) ──
+    // ── Canonical Trailing Slash for /ludo so relative assets resolve to /ludo/... ──
+    if (url.pathname === '/ludo') {
+      return Response.redirect(url.origin + '/ludo/' + url.search, 301);
+    }
+
+    // ── Default: Fallback to Cloudflare Static Assets (index.html, chat.html, css, js, etc.) ──
     if (env.ASSETS && typeof env.ASSETS.fetch === 'function') {
+      const routeRewrites = {
+        '/': '/index.html',
+        '/ludo/': '/ludo/index.html',
+        '/chat': '/chat.html',
+        '/chat/': '/chat.html',
+        '/rooms': '/rooms.html',
+        '/privacy': '/privacy.html',
+        '/login': '/login.html',
+        '/admin': '/admin.html',
+        '/adminup': '/adminup.html'
+      };
+      const rewritten = routeRewrites[url.pathname];
+      if (rewritten) {
+        const assetUrl = new URL(rewritten + url.search, url.origin);
+        return env.ASSETS.fetch(new Request(assetUrl, request));
+      }
       return env.ASSETS.fetch(request);
     }
 

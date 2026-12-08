@@ -3,6 +3,6 @@
 /rooms /rooms.html 200
 /privacy /privacy.html 200
 /login /login.html 200
-/ludo /ludo/index.html 200
+/ludo /ludo/ 301
 /adminup /adminup.html 200
 /admin /admin.html 200
