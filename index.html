@@ -3,60 +3,505 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChatCorner – Real-Time Chat Rooms, Voice Calls & Private Messaging</title>
-  <meta name="description" content="ChatCorner is a free real-time chat platform. Join public rooms, make voice calls, send private messages, and share media instantly." />
+  <title>ChatCorner – Free Online Chat Rooms, Voice Calls, Ludo &amp; Private Messaging</title>
+  <meta name="description" content="Join free online chat rooms without registration on ChatCorner. Enjoy real-time public lobbies, HD WebRTC voice calls, voice notes, 200+ animated smileys, multiplayer Ludo, co-browsing, and live radio on desktop &amp; Android." />
+  <meta name="keywords" content="free online chat rooms, live voice chat rooms, chat without registration, anonymous guest chat, multiplayer ludo voice chat, private messaging, animated emoticons chat, ChatCorner" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="author" content="ChatCorner" />
+  <meta name="application-name" content="ChatCorner" />
+
+  <!-- Canonical & Alternates -->
+  <link rel="canonical" href="https://chatcorner.qzz.io/" />
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="ChatCorner – Real-Time Chat & Rooms" />
-  <meta property="og:description" content="Connect, chat, send voice notes, and make live voice calls instantly on ChatCorner." />
-  <meta property="og:image" content="https://chatcorner.qzz.io/og-image.svg" />
+  <meta property="og:site_name" content="ChatCorner" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="ChatCorner – Free Online Chat Rooms, Voice Calls &amp; Multiplayer Ludo" />
+  <meta property="og:description" content="Enter live public chat rooms, make HD voice calls, send voice notes, play multiplayer Ludo, and explore 200+ animated smileys instantly—free on web &amp; Android." />
+  <meta property="og:image" content="https://chatcorner.qzz.io/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="ChatCorner — Live Chat Rooms, HD Voice Calls, Private DMs &amp; Ludo Arcade" />
   <meta property="og:url" content="https://chatcorner.qzz.io/" />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="ChatCorner – Real-Time Chat & Rooms" />
-  <meta name="twitter:description" content="Connect, chat, send voice notes, and make live voice calls instantly on ChatCorner." />
-  <meta name="twitter:image" content="https://chatcorner.qzz.io/og-image.svg" />
+  <meta name="twitter:title" content="ChatCorner – Free Online Chat Rooms, Voice Calls &amp; Multiplayer Ludo" />
+  <meta name="twitter:description" content="Instant guest access, HD WebRTC voice rooms, private messaging, multiplayer Ludo, and 200+ animated emojis—built for speed." />
+  <meta name="twitter:image" content="https://chatcorner.qzz.io/og-image.png" />
 
-  <!-- Canonical URL -->
-  <link rel="canonical" href="https://chatcorner.qzz.io/" />
-
-  <!-- Favicon -->
+  <!-- App & PWA Metadata -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" href="favicon.svg" />
-
   <link rel="manifest" href="manifest.json" />
-  <link rel="preconnect" href="https://zefcqrnhaeounzdmjscc.supabase.co"/>
-  <link rel="dns-prefetch" href="https://zefcqrnhaeounzdmjscc.supabase.co"/>
   <meta name="theme-color" content="#8b6ded" />
 
-  <!-- Structured Data -->
+  <!-- Performance Hints -->
+  <link rel="preconnect" href="https://zefcqrnhaeounzdmjscc.supabase.co" crossorigin />
+  <link rel="dns-prefetch" href="https://zefcqrnhaeounzdmjscc.supabase.co" />
+  <link rel="preload" href="css/landing.css?v=1.0" as="style" />
+  <link rel="stylesheet" href="css/landing.css?v=1.0" />
+
+  <!-- Capacitor Native App Direct Entry (preserves 200 OK landing page for web & search crawlers) -->
+  <script>
+    if (window.Capacitor || window.location.protocol === 'capacitor:' || window.location.protocol === 'file:') {
+      window.location.replace('chat.html');
+    }
+  </script>
+
+  <!-- Rich Schema.org Structured Data -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "ChatCorner",
-    "url": "https://chatcorner.qzz.io/",
-    "description": "Real-time chat platform with public rooms, voice calls, private messages, and media sharing.",
-    "applicationCategory": "CommunicationApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    }
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://chatcorner.qzz.io/#website",
+        "name": "ChatCorner",
+        "alternateName": ["ChatCorner Live Chat", "ChatCorner Rooms"],
+        "url": "https://chatcorner.qzz.io/",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://chatcorner.qzz.io/#organization",
+        "name": "ChatCorner",
+        "url": "https://chatcorner.qzz.io/",
+        "logo": "https://chatcorner.qzz.io/favicon.svg",
+        "sameAs": [
+          "https://github.com/musaddasmehreen/chatcorner"
+        ]
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://chatcorner.qzz.io/#webapp",
+        "name": "ChatCorner",
+        "url": "https://chatcorner.qzz.io/chat.html",
+        "image": "https://chatcorner.qzz.io/og-image.png",
+        "screenshot": "https://chatcorner.qzz.io/og-image.png",
+        "description": "Real-time online chat platform featuring instant guest entry, HD WebRTC voice chat rooms, private messaging, 200+ animated GIF emoticons, multiplayer Ludo arcade, co-browsing rooms, and live streaming radio.",
+        "applicationCategory": "CommunicationApplication",
+        "operatingSystem": "Web, Windows, macOS, Linux, Android, iOS",
+        "browserRequirements": "Requires JavaScript and WebRTC for voice features",
+        "featureList": [
+          "Instant guest access without mandatory sign-up",
+          "Real-time public chat rooms with 6 custom themes",
+          "HD WebRTC room voice chat and private 1-on-1 voice calls",
+          "One-tap voice message recording and instant media sharing",
+          "200+ locally cached animated GIF smileys and category picker",
+          "Integrated multiplayer Ludo arcade with room voice and chat",
+          "Collaborative watch and co-browsing room plus live FM radio",
+          "Native Android APK and installable Progressive Web App"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "HowTo",
+        "@id": "https://chatcorner.qzz.io/#howto",
+        "name": "How to Join Free Live Chat Rooms on ChatCorner",
+        "description": "Start chatting, talking by voice, or playing multiplayer Ludo online in under 10 seconds.",
+        "totalTime": "PT10S",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Open ChatCorner Web or Android App",
+            "text": "Click Enter Live Chat Now to join immediately as a temporary guest or sign in at login.html with your username."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Pick a Chat Room, Voice Lounge, or Ludo Table",
+            "text": "Switch seamlessly between public chat lobbies, live voice chat rooms, multiplayer Ludo tables, co-browsing rooms, and live radio."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Message, Voice Call, and Share Animated Smileys",
+            "text": "Send formatted messages, animated GIF emoticons, voice notes, or start private 1-on-1 conversations and voice calls."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://chatcorner.qzz.io/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is ChatCorner free to use without registration?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. ChatCorner is 100% free and supports one-click Guest Mode so you can enter public chat rooms immediately without email verification. Registered accounts are also free if you want a persistent username, custom avatar, and profile."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I make free live voice calls and send voice notes?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. ChatCorner uses real-time WebRTC technology for clear group room voice channels and private 1-on-1 voice calls directly in your browser or Android app, plus built-in voice note recording."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I play multiplayer Ludo online with friends while chatting?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. ChatCorner includes Mix Ludo Arcade right inside the platform. You can host or join 2-player and 4-player Classic, Arrow, or Blitz Ludo tables with live room chat and voice support."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How is ChatCorner faster and cleaner than legacy chat websites?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Unlike ad-heavy legacy chat websites that rely on sluggish page reloads, ChatCorner runs on edge CDN caching, Supabase real-time WebSockets, pre-cached local animated GIF emoticons, and a clean mobile-first responsive UI."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does ChatCorner work on Android, iPhone, and desktop browsers?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. ChatCorner works smoothly in Chrome, Edge, Safari, Opera, and Firefox across desktop and iOS, and also offers an installable PWA plus an official direct Android APK download."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does ChatCorner keep public chat rooms safe from spam?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Rooms are protected by active moderation tools, mute/ignore controls, ban management, anti-VPN abuse checks, and strict XSS sanitization on every message and media attachment."
+            }
+          }
+        ]
+      }
+    ]
   }
-  </script>
-
-  <meta http-equiv="refresh" content="0; url=chat.html" />
-  <script>
-    window.location.replace('chat.html' + window.location.search + window.location.hash);
   </script>
 </head>
 <body>
-  <h1>ChatCorner – Real-Time Chat Rooms</h1>
-  <p>Redirecting to <a href="chat.html">ChatCorner Chat</a>...</p>
-  <p>ChatCorner is a free real-time chat platform where you can join public rooms, make voice calls, send private messages, and share media instantly.</p>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand-logo" href="/" aria-label="ChatCorner Home">
+        <span class="brand-mark" aria-hidden="true">💬</span>
+        <span>ChatCorner</span>
+      </a>
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="#rooms-showcase">Chat Rooms</a></li>
+          <li><a href="#compare">Why ChatCorner</a></li>
+          <li><a href="rooms.html">Rooms Directory</a></li>
+          <li><a href="ludo/">Ludo Arcade</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="privacy.html">Privacy &amp; Safety</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-ghost" href="login.html">Sign In</a>
+        <a class="btn btn-primary" href="chat.html">Enter Live Chat</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">⚡ Instant Real-Time Messaging • WebRTC Voice • Zero Paywalls</div>
+          <h1>Free Online <span class="gradient-text">Live Chat Rooms</span>, Voice Calls &amp; Multiplayer Ludo</h1>
+          <p class="hero-lead">
+            Meet real people worldwide in seconds—no bloated downloads, no ad clutter, and no mandatory sign-up wall.
+            Chat with 200+ animated GIF smileys, join live WebRTC voice rooms, play multiplayer Ludo, co-browse together, and stream live radio.
+          </p>
+          <div class="hero-cta-row">
+            <a class="btn btn-primary btn-lg" href="chat.html">🚀 Enter Live Chat Now</a>
+            <a class="btn btn-gold btn-lg" href="ludo/">🎲 Play Ludo Arcade</a>
+            <a class="btn btn-ghost btn-lg" href="login.html">👤 Login / Register</a>
+            <a class="btn btn-ghost btn-lg" href="chatcorner.apk" download="ChatCorner.apk">📱 Android APK</a>
+          </div>
+          <div class="trust-pills" aria-label="Platform highlights">
+            <span class="trust-pill">✅ Instant Guest Access</span>
+            <span class="trust-pill">🎙️ Free Voice Calls &amp; Notes</span>
+            <span class="trust-pill">🎨 6 Luxury Themes</span>
+            <span class="trust-pill">🛡️ Active Spam Protection</span>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Featured ChatCorner Rooms">
+          <div class="hero-card-head">
+            <strong style="font-size:1.02rem;color:#fff;">Active Chat &amp; Activity Channels</strong>
+            <span class="live-badge"><span class="live-dot" aria-hidden="true"></span> Live 24/7</span>
+          </div>
+          <div class="room-quick-list">
+            <a class="room-quick-item" href="chat.html">
+              <div class="room-quick-info">
+                <strong>💬 #ChatCorner Main Lobby</strong>
+                <span>Public text chat, voice notes &amp; 200+ animated smileys</span>
+              </div>
+              <span class="room-go">Join →</span>
+            </a>
+            <a class="room-quick-item" href="chat.html">
+              <div class="room-quick-info">
+                <strong>🎙️ Voice Lounge &amp; Private Calls</strong>
+                <span>Crystal-clear WebRTC group audio &amp; 1-on-1 DMs</span>
+              </div>
+              <span class="room-go">Talk →</span>
+            </a>
+            <a class="room-quick-item" href="ludo/">
+              <div class="room-quick-info">
+                <strong>🎲 Mix Ludo Arcade</strong>
+                <span>2P &amp; 4P Classic, Arrow &amp; Blitz tables with live chat</span>
+              </div>
+              <span class="room-go">Play →</span>
+            </a>
+            <a class="room-quick-item" href="rooms.html">
+              <div class="room-quick-info">
+                <strong>🌐 Watch Room &amp; Live FM Radio</strong>
+                <span>Synchronized co-browsing + continuous music radio</span>
+              </div>
+              <span class="room-go">Explore →</span>
+            </a>
+          </div>
+          <div class="emoticon-strip">
+            <span style="font-size:0.82rem;color:var(--muted);">0ms Cached GIF Smileys:</span>
+            <div class="emoticon-strip-icons">
+              <img src="img/emoticons/beaming_face_with_smiling_eyes.gif" alt="Beaming smiling emoticon" width="32" height="32" />
+              <img src="img/emoticons/partying_face.gif" alt="Partying emoticon" width="32" height="32" />
+              <img src="img/emoticons/revolving_hearts.gif" alt="Revolving hearts emoticon" width="32" height="32" />
+              <img src="img/emoticons/pakistan_flag.gif" alt="PakFlag animated emoticon" width="32" height="32" />
+              <img src="img/emoticons/fire.gif" alt="Fire animated emoticon" width="32" height="32" />
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Core Features Showcase -->
+    <section id="rooms-showcase" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Everything Modern Chat Rooms Should Have — Built Into One Fast Platform</h2>
+          <p>Designed from the ground up to outperform outdated chatroom websites with real-time speed, rich media, voice calling, and social games.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">💬</div>
+            <h3>Instant Public &amp; Private Chat</h3>
+            <p>Jump straight into global chat rooms as a guest or registered member. Format text with bold, colors, and sizes, reply cleanly, and open multi-tab private DMs without losing the public stream.</p>
+            <a class="card-link" href="chat.html">Open Public Chat →</a>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🎙️</div>
+            <h3>HD WebRTC Voice Chat &amp; Notes</h3>
+            <p>Join live room audio channels, initiate private 1-on-1 voice calls, or record crisp voice messages with one tap—no third-party plugins or external calling apps required.</p>
+            <a class="card-link" href="rooms.html#voice">Learn about Voice Rooms →</a>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🎲</div>
+            <h3>Multiplayer Ludo Arcade</h3>
+            <p>Challenge friends or online room members to Classic, Arrow, or Blitz Ludo in 2-player and 4-player matches complete with live smart chat, seat management, and table voice controls.</p>
+            <a class="card-link" href="ludo/">Launch Mix Ludo →</a>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">😎</div>
+            <h3>200+ Animated GIF Smileys</h3>
+            <p>Express every mood with pre-cached animated GIF emoticons organized into SMS Smile, New Super Icon, PakFlag, Fun, Fairytale, Guys, New2, and Smile Corner categories—plus click-to-paste from chat.</p>
+            <a class="card-link" href="chat.html">Try Emoji Picker →</a>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">📻</div>
+            <h3>Co-Browse Watch Room &amp; Live Radio</h3>
+            <p>Browse web pages together in real time with host controls or tune into live streaming music radio without leaving your conversation.</p>
+            <a class="card-link" href="rooms.html#cobrowse">Explore Activity Rooms →</a>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">📱</div>
+            <h3>6 Themes + Android APK &amp; PWA</h3>
+            <p>Switch instantly between Nebula, Ember, Arctic, Matrix, Rose, and Sakura themes. Install ChatCorner as a lightweight PWA on desktop/iOS or grab the official Android APK.</p>
+            <a class="card-link" href="chatcorner.apk" download="ChatCorner.apk">Download Android App →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Brand Comparison Table -->
+    <section id="compare" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>How ChatCorner Compares to Legacy Chat Platforms</h2>
+          <p>Why thousands of users prefer a lightweight, real-time web &amp; Android chat experience over cluttered old chat portals.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Platform Capability</th>
+                <th>ChatCorner</th>
+                <th>Legacy Chat Sites (e.g. Old Portals)</th>
+                <th>Registration-Only Chat Apps</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Instant Guest Chat (No Email Required)</strong></td>
+                <td class="yes">✓ 1-Click Entry</td>
+                <td class="partial">⚠ Heavy Popups / Captchas</td>
+                <td class="no">✕ Mandatory Phone / Email</td>
+              </tr>
+              <tr>
+                <td><strong>Live HD WebRTC Room Voice &amp; 1-on-1 Calls</strong></td>
+                <td class="yes">✓ Built-In Native WebRTC</td>
+                <td class="no">✕ Text Only or Broken Plugins</td>
+                <td class="yes">✓ Supported (Account Required)</td>
+              </tr>
+              <tr>
+                <td><strong>Built-In Multiplayer Ludo + Voice Lounge</strong></td>
+                <td class="yes">✓ 2P / 4P Classic, Arrow &amp; Blitz</td>
+                <td class="no">✕ External Links Only</td>
+                <td class="no">✕ Not Included</td>
+              </tr>
+              <tr>
+                <td><strong>Pre-Cached Animated GIF Smiley Picker</strong></td>
+                <td class="yes">✓ 200+ Local 0ms Icons + PakFlag</td>
+                <td class="partial">⚠ Slow Third-Party GIF Links</td>
+                <td class="partial">⚠ Paywalled Stickers</td>
+              </tr>
+              <tr>
+                <td><strong>Visual Comfort &amp; Themes</strong></td>
+                <td class="yes">✓ 6 Curated Dark &amp; Light Themes</td>
+                <td class="no">✕ Dated Fixed Layout</td>
+                <td class="partial">⚠ Basic Light/Dark Only</td>
+              </tr>
+              <tr>
+                <td><strong>Edge CDN Speed &amp; Clean Ad-Free UX</strong></td>
+                <td class="yes">✓ Sub-Second Cloudflare Delivery</td>
+                <td class="no">✕ Ad Overlays &amp; Slow Scripts</td>
+                <td class="yes">✓ Fast (Heavy Install)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Start Chatting in 3 Simple Steps</h2>
+          <p>Zero friction from landing page to live conversation across desktop, mobile browser, or Android app.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-num">1</div>
+            <h3>Choose Guest or Member Login</h3>
+            <p>Click <strong>Enter Live Chat</strong> to jump right in with a temporary guest identity, or <a href="login.html" style="color:var(--accent-2)">create a free profile</a> to keep your custom nickname and avatar.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num">2</div>
+            <h3>Pick Your Room or Game Table</h3>
+            <p>Explore public rooms, hop into a voice channel, launch a private 1-on-1 tab, or invite friends to <a href="ludo/" style="color:var(--accent-2)">Mix Ludo Arcade</a>.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num">3</div>
+            <h3>Customize &amp; Connect Anywhere</h3>
+            <p>Pick from 6 color themes, send voice notes and 200+ animated GIF smileys, and stay connected seamlessly on desktop or the Android app.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust, Privacy & Safety -->
+    <section class="section">
+      <div class="container grid-2">
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">🛡️</div>
+          <h3>Built-In Moderation, Sanitization &amp; Anti-Abuse Defense</h3>
+          <p>Every message is strictly sanitized against XSS and unsafe scripts. Rooms include real-time user muting, personal ignore lists, admin/moderator controls, and VPN-abuse checks to keep conversations respectful and spam-free.</p>
+          <a class="card-link" href="privacy.html">Read Privacy &amp; Community Safety →</a>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">⚡</div>
+          <h3>Real-Time Edge Performance on Every Device</h3>
+          <p>Powered by Cloudflare global edge caching, Supabase real-time WebSockets, compressed local emoticons, and clean responsive CSS—giving you smooth scrolling, instant message delivery, and minimal battery or data usage.</p>
+          <a class="card-link" href="rooms.html">Inspect Full Platform Architecture →</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Frequently Asked Questions</h2>
+          <p>Clear answers about free guest chat, WebRTC voice rooms, multiplayer Ludo, mobile apps, and account safety.</p>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Is ChatCorner free to use without registration?</summary>
+            <p>Yes. ChatCorner is 100% free and supports one-click Guest Mode so you can enter public chat rooms immediately without email verification. Registered accounts are also free if you want a persistent username, custom avatar, and profile.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I make free live voice calls and send voice notes?</summary>
+            <p>Yes. ChatCorner uses real-time WebRTC technology for clear group room voice channels and private 1-on-1 voice calls directly in your browser or Android app, plus built-in voice note recording.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I play multiplayer Ludo online with friends while chatting?</summary>
+            <p>Yes. ChatCorner includes Mix Ludo Arcade right inside the platform. You can host or join 2-player and 4-player Classic, Arrow, or Blitz Ludo tables with live room chat and voice support.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How is ChatCorner faster and cleaner than legacy chat websites?</summary>
+            <p>Unlike ad-heavy legacy chat websites that rely on sluggish page reloads, ChatCorner runs on edge CDN caching, Supabase real-time WebSockets, pre-cached local animated GIF emoticons, and a clean mobile-first responsive UI.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does ChatCorner work on Android, iPhone, and desktop browsers?</summary>
+            <p>Yes. ChatCorner works smoothly in Chrome, Edge, Safari, Opera, and Firefox across desktop and iOS, and also offers an installable PWA plus an official direct Android APK download.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How does ChatCorner keep public chat rooms safe from spam?</summary>
+            <p>Rooms are protected by active moderation tools, mute/ignore controls, ban management, anti-VPN abuse checks, and strict XSS sanitization on every message and media attachment.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA Banner -->
+    <section class="section">
+      <div class="container">
+        <div class="cta-banner">
+          <h2>Ready to Join the Conversation?</h2>
+          <p>Enter ChatCorner in one click—meet people online, hop into voice chat, send animated smileys, or challenge friends to Ludo right now.</p>
+          <div class="hero-cta-row" style="justify-content:center;margin-bottom:0;">
+            <a class="btn btn-primary btn-lg" href="chat.html">💬 Enter Live Chat Room</a>
+            <a class="btn btn-ghost btn-lg" href="login.html">Create Free Account</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong style="color:#fff;">ChatCorner</strong> — Real-Time Chat Rooms, Voice Calls &amp; Multiplayer Ludo.
+      </div>
+      <nav class="footer-links" aria-label="Footer Navigation">
+        <a href="chat.html">Live Chat</a>
+        <a href="rooms.html">Rooms Directory</a>
+        <a href="ludo/">Ludo Arcade</a>
+        <a href="login.html">Login / Register</a>
+        <a href="privacy.html">Privacy &amp; Safety</a>
+        <a href="chatcorner.apk" download="ChatCorner.apk">Android APK</a>
+        <a href="sitemap.xml">Sitemap</a>
+      </nav>
+    </div>
+  </footer>
 </body>
 </html>

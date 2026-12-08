@@ -9,10 +9,6 @@
   Content-Type: text/html; charset=utf-8
   Cache-Control: public, max-age=0, must-revalidate
 
-/chat.html
-  Content-Type: text/html; charset=utf-8
-  Cache-Control: public, max-age=0, must-revalidate
-
 /css/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
@@ -20,8 +16,22 @@
   Content-Type: text/javascript; charset=utf-8
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+/img/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+/*.png
+  Cache-Control: public, max-age=604800
+
 /*.svg
   Cache-Control: public, max-age=604800
+
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
 
 /*.apk
   Content-Type: application/vnd.android.package-archive

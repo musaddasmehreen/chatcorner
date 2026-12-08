@@ -1,8 +1,12 @@
-const CACHE_NAME = 'chatcorner-v75';
+const CACHE_NAME = 'chatcorner-v76';
 
 const STATIC_ASSETS = [
   './',
+  './index.html',
   './chat.html',
+  './rooms.html',
+  './privacy.html',
+  './css/landing.css',
   './css/style.css',
   './css/chat-extras-v3.css',
   './css/resizable-layout.css',
@@ -19,10 +23,9 @@ function getScopedBasePath() {
 
 function isChatEntryPath(pathname) {
   const basePath = getScopedBasePath();
-  return pathname === basePath ||
-    pathname === `${basePath}/` ||
-    pathname === `${basePath}/index.html` ||
-    pathname === `${basePath}/chat.html`;
+  return pathname === `${basePath}/chat.html` ||
+    pathname === `${basePath}/chat` ||
+    pathname === `${basePath}/chat/`;
 }
 
 function isNetworkFirst(url) {
