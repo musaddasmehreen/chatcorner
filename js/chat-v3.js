@@ -7406,13 +7406,13 @@ const IPTV_SOURCES = {
   'country:us': 'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/us.m3u',
   'country:uk': 'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/gb.m3u',
   'country:ca': 'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/ca.m3u',
-  'cat:news':        'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/pk.m3u',
-  'cat:sports':      'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/pk.m3u',
-  'cat:movies':      'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/pk.m3u',
-  'cat:music':       'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/pk.m3u',
-  'cat:documentary': 'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/us.m3u',
-  'cat:kids':        'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/us.m3u',
-  'cat:general':     'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/pk.m3u',
+  'cat:news':        'https://iptv-org.github.io/iptv/categories/news.m3u',
+  'cat:sports':      'https://iptv-org.github.io/iptv/categories/sports.m3u',
+  'cat:movies':      'https://iptv-org.github.io/iptv/categories/movies.m3u',
+  'cat:music':       'https://iptv-org.github.io/iptv/categories/music.m3u',
+  'cat:documentary': 'https://iptv-org.github.io/iptv/categories/documentary.m3u',
+  'cat:kids':        'https://iptv-org.github.io/iptv/categories/kids.m3u',
+  'cat:general':     'https://iptv-org.github.io/iptv/categories/general.m3u',
 };
 
 const VIRTUAL_ROOM_DEFAULTS = {
@@ -7464,8 +7464,10 @@ function parseM3U(text) {
   for (const line of lines) {
     if (line.startsWith('#EXTINF:')) {
       current = { name: '', logo: '', group: '', url: '' };
-      const nameMatch = line.match(/,(.+)$/);
-      if (nameMatch) current.name = nameMatch[1].trim();
+      // Split channel title after the final quoted attribute so commas in User-Agent strings are ignored
+      const lastQuote = line.lastIndexOf('"');
+      const commaIdx = lastQuote !== -1 ? line.indexOf(',', lastQuote) : line.indexOf(',');
+      if (commaIdx !== -1) current.name = line.slice(commaIdx + 1).trim();
       const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
       if (logoMatch) current.logo = logoMatch[1];
       const groupMatch = line.match(/group-title="([^"]*)"/i);
@@ -7483,7 +7485,8 @@ function filterChannelsByCategory(channels, key) {
   if (!key.startsWith('cat:')) return channels;
   const keywords = IPTV_CAT_KEYWORDS[key] || [];
   if (!keywords.length) return channels;
-  return channels.filter(ch => keywords.some(k => (ch.group || '').includes(k) || ch.name.toLowerCase().includes(k)));
+  const filtered = channels.filter(ch => keywords.some(k => (ch.group || '').includes(k) || ch.name.toLowerCase().includes(k)));
+  return filtered.length ? filtered : channels;
 }
 
 let _iptvVerificationQueue = [];
@@ -7495,10 +7498,10 @@ async function checkChannelReachability(url) {
   }
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000); // 4 seconds timeout
-    await fetch(url, { method: 'GET', mode: 'no-cors', signal: controller.signal });
+    const timeoutId = setTimeout(() => controller.abort(), 4000);
+    const resp = await fetch(url, { method: 'GET', mode: 'cors', signal: controller.signal });
     clearTimeout(timeoutId);
-    return true;
+    return resp.ok;
   } catch (e) {
     return false;
   }
@@ -7899,13 +7902,6 @@ window.exitIPTVRoomAndShowRooms = exitIPTVRoomAndShowRooms;
 
 const DAZN_FALLBACK_CHANNELS = [
   {
-    name: 'DAZN TV (720p)',
-    logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/DAZN_logo.svg/240px-DAZN_logo.svg.png',
-    group: 'sports',
-    url: 'https://jmp2.uk/plu-647f07e74cfc2c0008a2e557.m3u8',
-    isDazn: true
-  },
-  {
     name: 'DAZN Combat (684p)',
     logo: 'https://i.postimg.cc/VsW3Jsrz/logo-DAZN-Combat.png',
     group: 'sports',
@@ -7938,6 +7934,41 @@ const DAZN_FALLBACK_CHANNELS = [
     logo: 'https://images.pluto.tv/channels/64afe50c5dc16600087f3227/colorLogoPNG.png',
     group: 'sports',
     url: 'https://jmp2.uk/plu-64afe50c5dc16600087f3227.m3u8',
+    isDazn: true
+  },
+  {
+    name: 'beIN SPORTS XTRA en Espanol (1080p)',
+    logo: 'https://i.imgur.com/V562tpO.png',
+    group: 'sports',
+    url: 'https://dc1644a9jazgj.cloudfront.net/beIN_Sports_Xtra_Espanol.m3u8',
+    isDazn: true
+  },
+  {
+    name: 'ESPN8: The Ocho (1080p)',
+    logo: 'https://images.fubo.tv/channel-config-ui/station-logos/on-dark/espn_8_the_ocho_bw.png',
+    group: 'sports',
+    url: 'https://d3b6q2ou5kp8ke.cloudfront.net/ESPNTheOcho.m3u8',
+    isDazn: true
+  },
+  {
+    name: 'Eurovision Sport (1080p)',
+    logo: 'https://images.ctfassets.net/2b1dkanupt14/1A1Z8Gcn2NkbJRzTjxuj6h/2c14436cdc5b78e746a256e9f0c11a70/eurovision-icon.png',
+    group: 'sports',
+    url: 'https://amg26268-amg26268c34-amgplt0018.playout.now3.amagi.tv/ts-us-e2-n1/playlist/amg26268-amg26268c34-amgplt0018/playlist.m3u8',
+    isDazn: true
+  },
+  {
+    name: 'Cricket Gold (1080p)',
+    logo: 'https://resources.cricket-australia.pulselive.com/cricket-australia/photo/2025/07/25/836eddae-4329-4542-ad17-dcd37e9d951a/Cricket-Gold-1920x1080_noBG.png',
+    group: 'sports',
+    url: 'https://streams2.sofast.tv/ptnr-yupptv/title-cricketgold/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/b2048bb8-1686-4432-aa50-647245383e0c/manifest.m3u8',
+    isDazn: true
+  },
+  {
+    name: 'DD Sports HD (1080p)',
+    logo: 'https://dtil.tmsimg.com/assets/s158255_ld_h15_aa.png?lock=720x540',
+    group: 'sports',
+    url: 'https://cdn.pishow.tv/ott/live/1161/master.m3u8',
     isDazn: true
   }
 ];
