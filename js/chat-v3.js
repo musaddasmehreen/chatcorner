@@ -7629,6 +7629,10 @@ function playIPTVChannel(ch, liEl) {
   const onReady = () => { if (overlay) overlay.classList.add('hidden'); };
   const onError = () => {
     if (overlay) overlay.classList.remove('hidden');
+    if (ch.isDazn) {
+      if (loadingText) loadingText.textContent = '⚠️ Stream blocked by browser CORS or region. Try Safari/Android App or another channel.';
+      return;
+    }
     if (loadingText) loadingText.textContent = '⚠️ Cannot play this channel. Try another.';
     
     // Mark as broken and remove from DOM/list
@@ -7642,12 +7646,21 @@ function playIPTVChannel(ch, liEl) {
 
   if (ch.url.includes('.m3u8') || ch.url.includes('m3u8')) {
     if (window.Hls && Hls.isSupported()) {
+      let triedNativeFallback = false;
       _iptvHls = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30 });
       _iptvHls.loadSource(ch.url);
       _iptvHls.attachMedia(video);
       _iptvHls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); });
       _iptvHls.on(Hls.Events.ERROR, (event, data) => {
-        if (data.fatal) onError();
+        if (!data.fatal) return;
+        if (ch.isDazn && !triedNativeFallback && video.canPlayType('application/vnd.apple.mpegurl')) {
+          triedNativeFallback = true;
+          if (_iptvHls) { _iptvHls.destroy(); _iptvHls = null; }
+          video.src = ch.url;
+          video.play().catch(onError);
+          return;
+        }
+        onError();
       });
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
       video.src = ch.url;
@@ -7762,6 +7775,8 @@ function exitIPTVRoom() {
   // Hide return button
   const btnReturn = document.getElementById('btn-iptv-return');
   if (btnReturn) btnReturn.classList.add('hidden');
+  const daznBtn = document.getElementById('btn-iptv-dazn');
+  if (daznBtn) daznBtn.classList.remove('active');
 
   // Unwrap chat elements back into .chat-main
   const chatMain = document.querySelector('.chat-main');
@@ -7882,7 +7897,107 @@ window.enterIPTVRoom = enterIPTVRoom;
 window.exitIPTVRoom = exitIPTVRoom;
 window.exitIPTVRoomAndShowRooms = exitIPTVRoomAndShowRooms;
 
+const DAZN_FALLBACK_CHANNELS = [
+  {
+    name: 'DAZN TV (720p)',
+    logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/DAZN_logo.svg/240px-DAZN_logo.svg.png',
+    group: 'sports',
+    url: 'https://jmp2.uk/plu-647f07e74cfc2c0008a2e557.m3u8',
+    isDazn: true
+  },
+  {
+    name: 'DAZN Combat (684p)',
+    logo: 'https://i.postimg.cc/VsW3Jsrz/logo-DAZN-Combat.png',
+    group: 'sports',
+    url: 'https://jmp2.uk/plu-64d626ac9b414d000820e2fc.m3u8',
+    isDazn: true
+  },
+  {
+    name: 'DAZN Ringside (684p)',
+    logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/DAZN_logo.svg/240px-DAZN_logo.svg.png',
+    group: 'sports',
+    url: 'https://jmp2.uk/plu-65b14aae0cb1a100087a216e.m3u8',
+    isDazn: true
+  },
+  {
+    name: 'DAZN Ringside (Global Feed)',
+    logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/DAZN_logo.svg/240px-DAZN_logo.svg.png',
+    group: 'sports',
+    url: 'https://jmp2.uk/plu-649b6898f2ec0000081a9460.m3u8',
+    isDazn: true
+  },
+  {
+    name: 'DAZN Darts x Pluto TV',
+    logo: 'https://images.pluto.tv/channels/64b67f0424ade50008a3be17/colorLogoPNG.png',
+    group: 'sports',
+    url: 'https://jmp2.uk/plu-64b67f0424ade50008a3be17.m3u8',
+    isDazn: true
+  },
+  {
+    name: 'DAZN Heldinnen x Pluto TV',
+    logo: 'https://images.pluto.tv/channels/64afe50c5dc16600087f3227/colorLogoPNG.png',
+    group: 'sports',
+    url: 'https://jmp2.uk/plu-64afe50c5dc16600087f3227.m3u8',
+    isDazn: true
+  }
+];
+
+async function openDaznChannelList() {
+  if (!_iptvActive) return;
+
+  const daznBtn = document.getElementById('btn-iptv-dazn');
+  if (daznBtn) daznBtn.classList.add('active');
+
+  const searchInput = document.getElementById('iptv-channel-search');
+  if (searchInput) searchInput.value = '';
+
+  // Cancel any prior region channel reachability verification loop
+  _iptvVerificationQueue = [];
+  _iptvVerifying = false;
+
+  const listEl = document.getElementById('iptv-channel-list');
+  if (listEl) listEl.innerHTML = '<li style="padding:12px;color:var(--muted)">⏳ Loading DAZN channels...</li>';
+
+  const seenUrls = new Set();
+  const collected = [];
+  const addChannel = (ch) => {
+    if (!ch || !ch.url || !ch.url.startsWith('https://')) return;
+    if (seenUrls.has(ch.url)) return;
+    seenUrls.add(ch.url);
+    collected.push({ ...ch, isDazn: true });
+  };
+
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
+    const resp = await fetch('https://iptv-org.github.io/iptv/categories/sports.m3u', {
+      cache: 'default',
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+    if (resp.ok) {
+      const m3uText = await resp.text();
+      const parsed = parseM3U(m3uText).filter(ch =>
+        (ch.name || '').toLowerCase().includes('dazn') && ch.url.startsWith('https://')
+      );
+      parsed.forEach(addChannel);
+    }
+  } catch (err) {
+    console.warn('DAZN live M3U fetch fallback to curated official streams:', err);
+  }
+
+  // Merge verified official DAZN FAST streams from iptv-org catalog
+  DAZN_FALLBACK_CHANNELS.forEach(addChannel);
+
+  _iptvChannels = collected;
+  renderIPTVChannelList(_iptvChannels);
+}
+
+window.openDaznChannelList = openDaznChannelList;
+
 window.changeIPTVCategoryOrCountry = function(val) {
+  const daznBtn = document.getElementById('btn-iptv-dazn');
+  if (daznBtn) daznBtn.classList.remove('active');
   loadIPTVChannels(val);
 };
 

@@ -1337,6 +1337,39 @@
   cursor: pointer;
 }
 
+.page-shell.iptv-active .btn-iptv-dazn {
+  flex-shrink: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 6px 14px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(250, 204, 21, 0.55) !important;
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.16), rgba(234, 179, 8, 0.08)) !important;
+  color: #fde047 !important;
+  font-size: 0.8rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.03em !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  transition: all 0.18s ease !important;
+}
+
+.page-shell.iptv-active .btn-iptv-dazn:hover {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.28), rgba(234, 179, 8, 0.16)) !important;
+  border-color: #facc15 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(250, 204, 21, 0.25) !important;
+}
+
+.page-shell.iptv-active .btn-iptv-dazn.active {
+  background: linear-gradient(135deg, #facc15, #eab308) !important;
+  border-color: #fef08a !important;
+  color: #111827 !important;
+  box-shadow: 0 4px 14px rgba(250, 204, 21, 0.4) !important;
+}
+
 .page-shell.iptv-active .iptv-search-bar {
   width: 180px !important;
   flex-shrink: 0 !important;
@@ -1524,6 +1557,10 @@
   .page-shell.iptv-active .iptv-category-select-wrapper,
   .page-shell.iptv-active .iptv-search-bar {
     width: 110px !important;
+  }
+  .page-shell.iptv-active .btn-iptv-dazn {
+    padding: 4px 10px !important;
+    font-size: 0.74rem !important;
   }
   .page-shell.iptv-active .iptv-channel-list {
     height: 36px !important;
