@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chatcorner-v76';
+const CACHE_NAME = 'chatcorner-v77';
 
 const STATIC_ASSETS = [
   './',
@@ -61,8 +61,8 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   if (url.origin !== location.origin) return;
   if (url.pathname.startsWith('/rest/') || url.pathname.includes('supabase')) return;
-  // Never cache proxy requests
-  if (url.pathname.startsWith('/proxy')) return;
+  // Never cache proxy or API requests
+  if (url.pathname.startsWith('/proxy') || url.pathname.startsWith('/api/')) return;
 
   if (event.request.mode === 'navigate' && isChatEntryPath(url.pathname)) {
     event.respondWith(

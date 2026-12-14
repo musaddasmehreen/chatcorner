@@ -2,8 +2,19 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
-    // ── Proxy Endpoint: Unblocks CSP & X-Frame-Options for Collaborative Browsing ──
+    // ── Proxy Endpoint: Unblocks CSP & X-Frame-Options for Collaborative Browsing & HLS CORS ──
     if (url.pathname === '/api/proxy') {
+      if (request.method === 'OPTIONS') {
+        return new Response(null, {
+          status: 204,
+          headers: {
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, HEAD, POST, OPTIONS',
+            'Access-Control-Allow-Headers': '*',
+            'Access-Control-Max-Age': '86400'
+          }
+        });
+      }
       const targetParam = url.searchParams.get('url');
       if (!targetParam) {
         return new Response('Missing "url" query parameter', {
@@ -20,20 +31,20 @@ export default {
 
         const parsedTarget = new URL(targetUrl);
 
-        // Fetch target website
+        // Fetch target website or public stream
         const upstreamResponse = await fetch(targetUrl, {
           method: request.method === 'POST' ? 'POST' : 'GET',
           body: request.method === 'POST' ? request.body : undefined,
           headers: {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+            'Accept': '*/*',
             'Accept-Language': 'en-US,en;q=0.9',
             'Referer': parsedTarget.origin + '/'
           },
           redirect: 'follow'
         });
 
-        // Clone headers and remove frame-blocking restrictions
+        // Clone headers and remove frame/CORS-blocking restrictions
         const newHeaders = new Headers(upstreamResponse.headers);
         newHeaders.delete('x-frame-options');
         newHeaders.delete('content-security-policy');
@@ -45,10 +56,43 @@ export default {
         newHeaders.set('Access-Control-Allow-Headers', '*');
 
         const contentType = (upstreamResponse.headers.get('content-type') || '').toLowerCase();
+        const finalUrl = upstreamResponse.url || targetUrl;
+        const isHlsPlaylist = contentType.includes('mpegurl') || parsedTarget.pathname.toLowerCase().endsWith('.m3u8') || finalUrl.toLowerCase().includes('.m3u8');
 
         // If upstream or Cloudflare DNS returned 530 / 5xx, redirect directly to target to bypass 1016!
         if (upstreamResponse.status >= 500) {
           return Response.redirect(targetUrl, 302);
+        }
+
+        // For HLS playlists (.m3u8): rewrite segment and sub-playlist URLs cleanly through /api/proxy
+        if (isHlsPlaylist && upstreamResponse.ok) {
+          const playlistText = await upstreamResponse.text();
+          if (playlistText.trimStart().startsWith('#EXTM3U')) {
+            const rewriteUrl = (raw) => {
+              try {
+                const abs = new URL(raw.trim(), finalUrl).href;
+                return `${url.origin}/api/proxy?url=${encodeURIComponent(abs)}`;
+              } catch {
+                return raw;
+              }
+            };
+            const rewritten = playlistText
+              .split(/\r?\n/)
+              .map(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return line;
+                if (trimmed.startsWith('#')) {
+                  return line.replace(/URI="([^"]+)"/gi, (_, uri) => `URI="${rewriteUrl(uri)}"`);
+                }
+                return rewriteUrl(trimmed);
+              })
+              .join('\n');
+            newHeaders.delete('content-length');
+            newHeaders.set('Content-Type', 'application/vnd.apple.mpegurl; charset=utf-8');
+            newHeaders.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+            return new Response(rewritten, { status: 200, headers: newHeaders });
+          }
+          return new Response(playlistText, { status: upstreamResponse.status, headers: newHeaders });
         }
 
         // For HTML pages: Inject <base href="..."> so images, scripts, and stylesheets load

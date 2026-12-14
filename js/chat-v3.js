@@ -7647,24 +7647,41 @@ function playIPTVChannel(ch, liEl) {
   video.onplaying = onReady;
   video.onerror = onError;
 
+  const getProxyUrl = (rawUrl) => {
+    const base = window.location.protocol.startsWith('http') ? window.location.origin : 'https://chatcorner.qzz.io';
+    return `${base}/api/proxy?url=${encodeURIComponent(rawUrl)}`;
+  };
+
+  const startHls = (streamUrl, canProxyFallback) => {
+    if (_iptvHls) {
+      _iptvHls.destroy();
+      _iptvHls = null;
+    }
+    _iptvHls = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30 });
+    _iptvHls.loadSource(streamUrl);
+    _iptvHls.attachMedia(video);
+    _iptvHls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); });
+    _iptvHls.on(Hls.Events.ERROR, (event, data) => {
+      if (!data.fatal) return;
+      if (canProxyFallback) {
+        if (loadingText) loadingText.textContent = 'Connecting via stream relay: ' + ch.name + '...';
+        startHls(getProxyUrl(ch.url), false);
+        return;
+      }
+      if (ch.isDazn && video.canPlayType('application/vnd.apple.mpegurl')) {
+        if (_iptvHls) { _iptvHls.destroy(); _iptvHls = null; }
+        video.src = ch.url;
+        video.play().catch(onError);
+        return;
+      }
+      onError();
+    });
+  };
+
   if (ch.url.includes('.m3u8') || ch.url.includes('m3u8')) {
     if (window.Hls && Hls.isSupported()) {
-      let triedNativeFallback = false;
-      _iptvHls = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30 });
-      _iptvHls.loadSource(ch.url);
-      _iptvHls.attachMedia(video);
-      _iptvHls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); });
-      _iptvHls.on(Hls.Events.ERROR, (event, data) => {
-        if (!data.fatal) return;
-        if (ch.isDazn && !triedNativeFallback && video.canPlayType('application/vnd.apple.mpegurl')) {
-          triedNativeFallback = true;
-          if (_iptvHls) { _iptvHls.destroy(); _iptvHls = null; }
-          video.src = ch.url;
-          video.play().catch(onError);
-          return;
-        }
-        onError();
-      });
+      const needsImmediateProxy = /jmp2\.uk|pluto\.tv/i.test(ch.url);
+      startHls(needsImmediateProxy ? getProxyUrl(ch.url) : ch.url, !needsImmediateProxy);
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
       video.src = ch.url;
       video.play().catch(onError);
